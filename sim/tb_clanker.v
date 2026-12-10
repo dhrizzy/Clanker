@@ -123,6 +123,11 @@ module tb;
     integer r, info;
     reg [31:0] tmp;
     initial begin
+        if (!$test$plusargs("novcd")) begin
+            $dumpfile("build/sim.vcd");
+            $dumpvars(1, tb);
+            $dumpvars(1, dut);
+        end
         if (!$value$plusargs("runs=%d", runs)) runs = 60;
         if (!$value$plusargs("seed=%d", seed)) seed = 1;
         errors = 0; total_cycles = 0; total_macs = 0; run_no = 0;

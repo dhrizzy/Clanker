@@ -29,7 +29,7 @@ def main():
     rtl = sorted(str(p) for p in (ROOT / "rtl").glob("*.v"))
     subprocess.run(["iverilog", "-g2012", "-Wall", "-s", "tb", "-o", str(build / "tb.vvp"),
                     str(ROOT / "sim" / "tb_clanker.v"), *rtl], check=True)
-    r = subprocess.run(["vvp", "-n", str(build / "tb.vvp"), f"+runs={a.runs}", f"+seed={a.seed}"],
+    r = subprocess.run(["vvp", "-n", str(build / "tb.vvp"), f"+runs={a.runs}", f"+seed={a.seed}", "+novcd"],
                        capture_output=True, text=True)
     print(r.stdout.strip())
     sys.exit(0 if "\nPASS" in r.stdout else 1)
