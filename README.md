@@ -6,7 +6,7 @@ then requantizes the int32 results for the next layer (bias, arithmetic shift, R
 int8). A CPU drives it through a handful of memory-mapped registers.
 
 It is the accelerator half of [Hedwig](https://github.com/dhrizzy/Hedwig), where the
-[BZBZ](https://github.com/anerzome/BZBZ) RISC-V core uses it to run a matrix multiply **451× faster**
+[BZBZ](https://github.com/dhrizzy/BZBZ) RISC-V core uses it to run a matrix multiply **451× faster**
 than doing the same work in software.
 
 ```
@@ -75,7 +75,7 @@ python tests/run_tests.py            # 200 random matrix multiplies + the direct
 
 ## Using it
 
-It is a [Dobby](https://github.com/anerzome/Dobby) project: open `clanker.dobby` to simulate,
+It is a [Dobby](https://github.com/dhrizzy/Dobby) project: open `clanker.dobby` to simulate,
 look at the schematic or run synthesis and place & route.
 
 ```bash
