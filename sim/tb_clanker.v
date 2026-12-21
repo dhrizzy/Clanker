@@ -66,7 +66,8 @@ module tb;
     integer A [0:N-1][0:KMAX-1];
     integer B [0:KMAX-1][0:N-1];
     integer bias [0:N-1];
-    integer seed, runs, errors, total_cycles, total_macs, run_no, dma;
+    integer seed, runs, errors, run_no, dma;
+    integer total_cycles [0:1], total_macs [0:1], mode_runs [0:1];   // per mode: 0 host, 1 DMA
 
     function integer rand8(input integer mode);
         begin
@@ -119,8 +120,9 @@ module tb;
             while (!got[1]) read32(16'h0004, got);
             read32(16'h0010, got);
             cyc = got;
-            total_cycles = total_cycles + cyc;
-            total_macs   = total_macs + N * N * K;
+            total_cycles[dma] = total_cycles[dma] + cyc;
+            total_macs[dma]   = total_macs[dma] + N * N * K;
+            mode_runs[dma]    = mode_runs[dma] + 1;
 
             for (i = 0; i < N; i = i + 1)
                 for (j = 0; j < N; j = j + 1) begin
@@ -156,7 +158,8 @@ module tb;
         end
         if (!$value$plusargs("runs=%d", runs)) runs = 60;
         if (!$value$plusargs("seed=%d", seed)) seed = 1;
-        errors = 0; total_cycles = 0; total_macs = 0; run_no = 0;
+        errors = 0; run_no = 0;
+        for (r = 0; r < 2; r = r + 1) begin total_cycles[r] = 0; total_macs[r] = 0; mode_runs[r] = 0; end
         repeat (3) @(posedge clk);
         rst = 1'b0;
 
@@ -178,9 +181,13 @@ module tb;
             run_case(1 + ($random(seed) % KMAX + KMAX) % KMAX, ($random(seed) % 16 + 16) % 16, $random(seed) & 1, 0);
         end
 
-        $display("%0d runs, %0d MACs in %0d cycles = %0d.%02d MAC/cycle (peak %0d)",
-                 run_no, total_macs, total_cycles, total_macs / total_cycles,
-                 (total_macs * 100 / total_cycles) % 100, N * N);
+        // host mode counts the array run only; DMA mode also counts reading A, B and writing C
+        $display("host: %0d runs, %0d MACs in %0d cycles = %0d.%02d MAC/cycle (peak %0d)",
+                 mode_runs[0], total_macs[0], total_cycles[0], total_macs[0] / total_cycles[0],
+                 (total_macs[0] * 100 / total_cycles[0]) % 100, N * N);
+        $display("DMA:  %0d runs, %0d MACs in %0d cycles = %0d.%02d MAC/cycle, transfers included",
+                 mode_runs[1], total_macs[1], total_cycles[1], total_macs[1] / total_cycles[1],
+                 (total_macs[1] * 100 / total_cycles[1]) % 100);
         if (errors == 0) $display("PASS");
         else             $display("FAIL: %0d mismatches", errors);
         $finish;
